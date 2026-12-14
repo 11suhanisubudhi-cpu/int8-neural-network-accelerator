@@ -1,10 +1,26 @@
 
+# Python cache
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Simulation outputs
 *.out
 *.vcd
 *.fst
 *.log
 *.vvp
+
+# MNIST dataset
+data/
+
+# Compiled simulation executables
+activation_test
+first_layer_activation_test
+first_layer_test
+first_neuron_test
+memory_test
+memory_test2
+mnist_accelerator_test
+second_layer_test
