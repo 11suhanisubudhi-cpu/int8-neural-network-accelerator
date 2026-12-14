@@ -7,34 +7,46 @@ model = np.load("models/mnist_model_int8.npz")
 W2 = model["W2"].astype(np.int64)
 b2 = model["b2"].astype(np.int64)
 
-# Load first-layer activations
-with open("mem/expected_activations.mem", "r") as f:
-    values = f.read().split()
+NUM_IMAGES = 10
 
-A1 = np.array(
-    [int(value, 16) for value in values],
-    dtype=np.int64
-)
+print("GENERATING SECOND LAYER REFERENCES")
+print("===================================")
 
-# Convert unsigned hex values to signed INT8
-A1[A1 >= 128] -= 256
+for image_index in range(NUM_IMAGES):
 
-# Calculate second-layer outputs
-Z2 = A1 @ W2.T + b2
+    # Load first-layer activations for this image
+    input_file = f"mem/expected_activations_{image_index}.mem"
 
-# Generate 32-bit two's-complement hexadecimal file
-with open("mem/expected_z2.mem", "w") as f:
-    for value in Z2:
-        hex_value = int(value) & 0xFFFFFFFF
-        f.write(f"{hex_value:08x}\n")
+    with open(input_file, "r") as f:
+        values = f.read().split()
 
-# Display results
-print("SECOND LAYER REFERENCE GENERATED")
-print("================================")
+    A1 = np.array(
+        [int(value, 16) for value in values],
+        dtype=np.int64
+    )
 
-for i, value in enumerate(Z2):
-    print(f"Digit {i} | Expected Z2: {value}")
+    # Convert unsigned hex values to signed INT8
+    A1[A1 >= 128] -= 256
 
-print("================================")
-print("Predicted digit:", int(np.argmax(Z2)))
-print("Generated: mem/expected_z2.mem")
+    # Calculate second-layer outputs
+    Z2 = A1 @ W2.T + b2
+
+    # Generate 32-bit two's-complement hexadecimal file
+    output_file = f"mem/expected_z2_{image_index}.mem"
+
+    with open(output_file, "w") as f:
+        for value in Z2:
+            hex_value = int(value) & 0xFFFFFFFF
+            f.write(f"{hex_value:08x}\n")
+
+    # Display results
+    print(
+        f"Image {image_index} | "
+        f"Predicted digit: {int(np.argmax(Z2))} | "
+        f"Logits generated: {len(Z2)}"
+    )
+
+print("===================================")
+print("SECOND LAYER REFERENCE GENERATION COMPLETE!")
+print("Total images:", NUM_IMAGES)
+print("Total expected logits:", NUM_IMAGES * 10)
